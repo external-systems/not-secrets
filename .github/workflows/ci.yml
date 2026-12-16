@@ -13,6 +13,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
   workflow_dispatch:
 
@@ -20,7 +21,7 @@ permissions: {}
 
 jobs:
   ci:
-    uses: external-systems/pkgs/.github/workflows/org-ci.yml@main
+    uses: external-systems/pkgs/.github/workflows/org-ci.yml@ci-attic
     # The union org-ci's jobs need; each job narrows it to its own.
     permissions:
       contents: write
