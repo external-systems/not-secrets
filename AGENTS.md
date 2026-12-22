@@ -6,15 +6,11 @@ external-systems/secrets imports them and supplies the real values. Both
 must keep the same output shape, so a consumer can swap one for the other
 with `--override-input`.
 
-## Layout
-- `flake.nix`: inputs (all follow external-systems/pkgs); imports `org-pkgs.flakeModules.default` (treefmt, docs and slides, lock-sync), `flakeModules/values.nix`, the guards and the docs settings. No dev partition.
-- `flakeModules/values.nix`: turns `values/` into the `values`, `lib`, `modules.schema`, `schemaVersion` and `flakeModules` outputs. secrets imports it as `flakeModules.values`.
-- `flakeModules/checks.nix`: the value guards; secrets imports it as `flakeModules.checks`.
-- `schema/`, `lib/`: the schema module and pure helpers (`lib/tests.nix`: eval tests).
-- `values/`: placeholders only (RFC 5737/3849/7042/2606 ranges, all-zero Storage Box ids).
-- `documentation/`: MkDocs site (`docs/*.md`) and deck (`slides/slides.md`); `flake-module.nix` holds the `docs.*` settings (pkgs flakeModules.docs).
-- `devenv.yaml` + `devenv.lock` + `devenv.nix`: the dev shell. The org shell comes from external-systems/pkgs (`org-pkgs/devenv` in devenv.yaml).
-- `.github/workflows/ci.yml`: the org CI, calling external-systems/pkgs `org-ci.yml`, on pushes to `main` only: the Pages deploy and the `0.<minor>.<commits>` release. `.github/rulesets/default.json`: the org branch ruleset (required status `local / flake-check`). Change CI only in pkgs, never here.
+## Where things are
+- The placeholder values: `values/` (RFC 5737/3849/7042/2606 ranges, all-zero Storage Box ids).
+- The schema and the pure helpers: `schema/`, `lib/` (`lib/tests.nix`: eval tests).
+- What secrets imports: `flakeModules/values.nix` (turns `values/` into the `values`, `lib`, `modules.schema`, `schemaVersion` and `flakeModules` outputs) and `flakeModules/checks.nix` (the guards). A change to either reaches secrets at its next `nix flake update not-secrets`.
+- The standard files (`flake.nix`, `devenv.*`, `documentation/`, `.github/`, `.vscode/`) are the same in every org repo: `references/flake-standard.md` in the external-systems skill. CI changes are pkgs PRs, never made here.
 
 ## Tool loop
 - The shell is devenv. If `DEVENV_ROOT` is unset, run commands with `devenv shell -- <cmd>`.
