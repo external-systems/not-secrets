@@ -42,7 +42,7 @@ in either repo.
 | `meta` | `placeholder` (required), `description` |
 | `domains.<name>` | DNS name |
 | `networks.<name>` | `ipv4`/`ipv6` each `{cidr, gateway, pools.<name>.{start,end}}`, `nameservers`, `mtu`, `vlan` |
-| `hosts.<machine>` | `fqdn`, `targetHost`, `links.<logical>.{interface,mac,network,ipv4,ipv6}`, `addresses.<name>.{address,kind,link}`, `prefixes.<name>.{cidr,kind,link}` |
+| `hosts.<machine>` | `fqdn`, `targetHost`, `ssh.{user,port}` (defaults `root`, 22), `links.<logical>.{interface,mac,network,ipv4,ipv6}`, `addresses.<name>.{address,kind,link,network}`, `prefixes.<name>.{cidr,kind,link}` |
 | `ports.<name>` | port |
 | `storageboxes.<purpose>` | Hetzner Storage Box: `user` (`u000000`), `host` (default `<user>.your-storagebox.de`), `port` (default 23, SSH/SFTP/rsync), `subAccounts.<linux-user>.{user,host,port}` (a bare `"u000000-sub1"` is shorthand; host defaults from the id, port from the box; the id must be `<box user>-subN`) |
 | `extra` | untyped escape hatch; promote to a typed section once a kind repeats |
@@ -56,6 +56,10 @@ number of named extra addresses (`kind`: additional, floating, failover,
 vip, anycast; a bare string is shorthand for `{address = "...";}`), and any
 number of named subnets bound to it (`kind`: routed, floating, delegated,
 on-link). `link` on an address or prefix must name one of the host's links.
+`network` on an address must name an entry in `networks`: it places an
+address that is not tied to one link, such as a machine's fixed address
+in a private LAN prefix (`addresses.lan-fixed`, `networks.home-private`),
+and gives its prefix length.
 
 ```nix
 # An 8-port router: NAT gateway and DNS for two downstream networks.

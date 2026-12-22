@@ -125,6 +125,16 @@
         default = null;
         description = "Logical link (key of `links`) the address is bound or announced on.";
       };
+      network = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = ''
+          Name of the `networks` entry the address lies in: its prefix
+          gives the prefix length. For an address that is not tied to one
+          link, e.g. a fixed address in a private LAN prefix that the
+          machine puts on whichever interface is on that LAN.
+        '';
+      };
     };
   });
 
@@ -162,7 +172,19 @@
       targetHost = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Deploy target, `[user@]host`, for clan `deploy.targetHost`.";
+        description = "Deploy target, `[user@]host`: the address a machine is reached at when no clan network reaches it.";
+      };
+      ssh = {
+        user = mkOption {
+          type = types.str;
+          default = "root";
+          description = "SSH user for deploys, for a clan network export (`peer.user`) or an `internet` instance.";
+        };
+        port = mkOption {
+          type = t.port;
+          default = 22;
+          description = "SSH port for deploys.";
+        };
       };
       links = mkOption {
         type = types.attrsOf link;
@@ -320,6 +342,11 @@ in {
           })
           hostCfg.links
           ++ lib.mapAttrsToList (linkRef "addresses") hostCfg.addresses
+          ++ lib.mapAttrsToList (name: entry: {
+            assertion = entry.network == null || config.networks ? ${entry.network};
+            message = "hosts.${hostName}.addresses.${name}.network = \"${toString entry.network}\" names no entry in `networks`.";
+          })
+          hostCfg.addresses
           ++ lib.mapAttrsToList (linkRef "prefixes") hostCfg.prefixes
       )
       config.hosts);

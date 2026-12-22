@@ -12,6 +12,12 @@
       };
     };
 
+    # A private IPv6 prefix (ULA in the real values) on the home LAN,
+    # next to the provider's prefix: every machine holds one fixed
+    # address in it (hosts.<m>.addresses.lan-fixed), which never changes
+    # when the provider's prefix does. No gateway: it is not routed.
+    home-private.ipv6.cidr = "2001:db8:f::/64";
+
     # Dedicated server public uplink (one routed subnet per server).
     robot-euc-hel-0 = {
       ipv4 = {

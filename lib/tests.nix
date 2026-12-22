@@ -38,6 +38,7 @@
         address = "192.0.2.5";
         kind = "additional";
         link = null;
+        network = null;
       };
     rejectsBadAddressKind =
       fails
@@ -66,6 +67,21 @@
         };
       }
     ]);
+    danglingAddressNetworkRejected = fails (vlib.mkValuesFrom [
+      {
+        meta.placeholder = true;
+        hosts.h.addresses.a = {
+          address = "2001:db8:f::5";
+          network = "nope";
+        };
+      }
+    ]);
+    sshDefaults =
+      (evalWith {hosts.h = {};}).hosts.h.ssh
+      == {
+        user = "root";
+        port = 22;
+      };
     danglingNetworkRejected = fails (vlib.mkValuesFrom [
       {
         meta.placeholder = true;
