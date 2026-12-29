@@ -18,6 +18,10 @@
     # when the provider's prefix does. No gateway: it is not routed.
     home-private.ipv6.cidr = "2001:db8:f::/64";
 
+    # The home's public address, as the internet sees it: what a server
+    # must never ban. The provider may change it.
+    home-wan.ipv4.cidr = "203.0.113.128/32";
+
     # Dedicated server public uplink (one routed subnet per server).
     robot-euc-hel-0 = {
       ipv4 = {
